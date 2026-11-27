@@ -1,5 +1,12 @@
 schema: spec-driven
 
+context: |
+  Neuroshima Hex Toolbox: offline-first React 19 + TypeScript + Vite + Tailwind v4 PWA companion for the Neuroshima Hex! board game.
+  All UI text must be bilingual (English + Polish) via src/i18n; game data lives in src/data/armies.
+  Must keep working offline and under both base paths (/ for Vercel, /hex-toolbox/ for GitHub Pages).
+  Deck codes must stay deterministic across devices: never change the code alphabet, PRNG or shuffle order for existing codes.
+  Every push bumps src/version.ts and prepends a bilingual entry to src/releaseNotes.ts (max 7 entries).
+
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.
