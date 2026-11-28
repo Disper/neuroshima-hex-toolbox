@@ -9,6 +9,12 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.7.4',
+    date: '2026-11-28',
+    summaryEn: 'Tile Counter: with the phone held horizontally, each army now shows 4 tiles per row instead of 3.',
+    summaryPl: 'Licznik żetonów: przy telefonie trzymanym poziomo każda armia pokazuje teraz 4 żetony w rzędzie zamiast 3.',
+  },
+  {
     version: '1.7.3',
     date: '2026-11-11',
     summaryEn: 'Randomizer: choosing "Enter a Code" now puts the cursor straight into the code field, which gets a yellow border while you type.',
@@ -43,12 +49,6 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
     date: '2026-06-05',
     summaryEn: 'Result screens now have an "Open Tile Counter" button that loads the counter with the matched armies. Split by category is disabled by default.',
     summaryPl: 'Ekrany wyników mają teraz przycisk „Otwórz licznik żetonów" ładujący licznik z dobranymi armiami. Podział na kategorie domyślnie wyłączony.',
-  },
-  {
-    version: '1.6.2',
-    date: '2026-06-05',
-    summaryEn: 'Tile Counter: drawn tiles section is collapsed by default.',
-    summaryPl: 'Licznik żetonów: sekcja zagranych żetonów domyślnie zwinięta.',
   },
 ];
 

@@ -18,8 +18,10 @@ import {
   PARTISANS_ARMY_ID,
 } from '../utils/partisanTraps';
 
-/** Three columns below lg (narrower on phones); four from lg up; slightly tighter gap on small screens */
-const COUNTER_TILE_GRID = 'grid grid-cols-3 lg:grid-cols-4 gap-1.5 sm:gap-2';
+/** Four columns in the side-by-side layout, three when stacked; slightly tighter gap on small screens */
+function counterTileGridClass(wide: boolean): string {
+  return `grid ${wide ? 'grid-cols-4' : 'grid-cols-3 lg:grid-cols-4'} gap-1.5 sm:gap-2`;
+}
 
 /**
  * Side-by-side armies: desktop (lg+) or phone/tablet held horizontally once wide enough.
@@ -194,9 +196,13 @@ function WiremenTechRemainingBlock({
 }
 
 function PartisanTrapsBlock({
+  armyIndex,
+  wide,
   usedTrapIds,
   onToggleTrap,
 }: {
+  armyIndex: 0 | 1;
+  wide: boolean;
   usedTrapIds: Set<string>;
   onToggleTrap: (instanceId: string) => void;
 }) {
@@ -210,7 +216,11 @@ function PartisanTrapsBlock({
         {t('counterPartisanTrapsTitle')}
       </h4>
       <p className="text-stone-500 text-xs mb-3 leading-relaxed">{t('counterPartisanTrapsBlurb')}</p>
-      <div className={`${COUNTER_TILE_GRID} mt-2`}>
+      <div
+        className={`${counterTileGridClass(wide)} mt-2`}
+        data-testid="counter-tile-grid"
+        data-army-index={armyIndex}
+      >
         {pool.map((trap) => {
           const used = usedTrapIds.has(trap.instanceId);
           return (
@@ -290,10 +300,14 @@ function CounterArmySummary({
 }
 
 function CounterDrawnColumn({
+  armyIndex,
+  wide,
   drawn,
   stackIdentical,
   onDrawnClick,
 }: {
+  armyIndex: 0 | 1;
+  wide: boolean;
   drawn: TileInstance[];
   stackIdentical: boolean;
   onDrawnClick: (instance: TileInstance) => void;
@@ -307,7 +321,11 @@ function CounterDrawnColumn({
     );
   }
   return (
-    <div className={COUNTER_TILE_GRID}>
+    <div
+      className={counterTileGridClass(wide)}
+      data-testid="counter-tile-grid"
+      data-army-index={armyIndex}
+    >
       {(stackIdentical
         ? sortGroupsByCategory(groupInstancesByTileId(drawn))
         : sortByCategory(drawn).map((instance) => ({
@@ -330,10 +348,14 @@ function CounterDrawnColumn({
 }
 
 function DrawnFoldable({
+  armyIndex,
+  wide,
   drawn,
   stackIdentical,
   onDrawnClick,
 }: {
+  armyIndex: 0 | 1;
+  wide: boolean;
   drawn: TileInstance[];
   stackIdentical: boolean;
   onDrawnClick: (instance: TileInstance) => void;
@@ -366,6 +388,8 @@ function DrawnFoldable({
       <div id={panelId} role="region" aria-labelledby={triggerId} hidden={!open}>
         {open ? (
           <CounterDrawnColumn
+            armyIndex={armyIndex}
+            wide={wide}
             drawn={drawn}
             stackIdentical={stackIdentical}
             onDrawnClick={onDrawnClick}
@@ -377,12 +401,16 @@ function DrawnFoldable({
 }
 
 function CategoryRemainingBlock({
+  armyIndex,
+  wide,
   army,
   category,
   remaining,
   stackIdentical,
   onRemainingClick,
 }: {
+  armyIndex: 0 | 1;
+  wide: boolean;
   army: Army;
   category: Exclude<TileCategory, 'hq'>;
   remaining: TileInstance[];
@@ -415,7 +443,11 @@ function CategoryRemainingBlock({
           n: tiles.length,
         })}
       </h4>
-      <div className={`${COUNTER_TILE_GRID} mt-2`}>
+      <div
+        className={`${counterTileGridClass(wide)} mt-2`}
+        data-testid="counter-tile-grid"
+        data-army-index={armyIndex}
+      >
         {(stackIdentical
           ? sortGroupsByCategory(groupInstancesByTileId(tiles))
           : tiles.map((instance) => ({
@@ -439,6 +471,8 @@ function CategoryRemainingBlock({
 
 /** One army: summary, drawn, then all remaining categories (for stacked mobile layout) */
 function CounterArmyFullPanel({
+  armyIndex,
+  wide,
   army,
   remaining,
   drawn,
@@ -449,6 +483,8 @@ function CounterArmyFullPanel({
   onRemainingClick,
   onDrawnClick,
 }: {
+  armyIndex: 0 | 1;
+  wide: boolean;
   army: Army;
   remaining: TileInstance[];
   drawn: TileInstance[];
@@ -469,6 +505,8 @@ function CounterArmyFullPanel({
     <section className="space-y-6 min-w-0">
       <CounterArmySummary army={army} remaining={remaining} drawn={drawn} />
       <DrawnFoldable
+        armyIndex={armyIndex}
+        wide={wide}
         drawn={drawn}
         stackIdentical={stackIdentical}
         onDrawnClick={onDrawnClick}
@@ -484,6 +522,8 @@ function CounterArmyFullPanel({
                 {cat === 'instant' ? <WiremenTechRemainingBlock army={army} remaining={remaining} /> : null}
                 <div className="border-t border-stone-800/80 pt-6 first:border-t-0 first:pt-0">
                   <CategoryRemainingBlock
+                    armyIndex={armyIndex}
+                    wide={wide}
                     army={army}
                     category={cat}
                     remaining={remaining}
@@ -493,7 +533,12 @@ function CounterArmyFullPanel({
                 </div>
                 {cat === 'module' && army.id === PARTISANS_ARMY_ID ? (
                   <div className="border-t border-stone-800/80 pt-6 mt-6">
-                    <PartisanTrapsBlock usedTrapIds={usedTrapIds} onToggleTrap={onToggleTrap} />
+                    <PartisanTrapsBlock
+                      armyIndex={armyIndex}
+                      wide={wide}
+                      usedTrapIds={usedTrapIds}
+                      onToggleTrap={onToggleTrap}
+                    />
                   </div>
                 ) : null}
               </div>
@@ -501,7 +546,11 @@ function CounterArmyFullPanel({
           </div>
         ) : (
           <div className="space-y-6">
-            <div className={COUNTER_TILE_GRID}>
+            <div
+              className={counterTileGridClass(wide)}
+              data-testid="counter-tile-grid"
+              data-army-index={armyIndex}
+            >
               {(stackIdentical
                 ? sortGroupsByCategory(groupInstancesByTileId(remaining.filter((i) => i.tile.category !== 'hq')))
                 : sortByCategory(remaining.filter((i) => i.tile.category !== 'hq')).map((instance) => ({
@@ -521,7 +570,12 @@ function CounterArmyFullPanel({
             </div>
             <WiremenTechRemainingBlock army={army} remaining={remaining} />
             {army.id === PARTISANS_ARMY_ID ? (
-              <PartisanTrapsBlock usedTrapIds={usedTrapIds} onToggleTrap={onToggleTrap} />
+              <PartisanTrapsBlock
+                armyIndex={armyIndex}
+                wide={wide}
+                usedTrapIds={usedTrapIds}
+                onToggleTrap={onToggleTrap}
+              />
             ) : null}
           </div>
         )}
@@ -598,7 +652,7 @@ export function CounterMode({ armies, onBack }: CounterModeProps) {
   const wideLayout = useCounterWideLayout();
 
   /** Second column when wide branch is active (includes landscape phone; always 2-col there) */
-  const colClass = 'min-w-0 border-l border-stone-800 pl-8';
+  const colClass = 'min-w-0 border-l border-stone-800 pl-3 sm:pl-6 lg:pl-8';
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
@@ -659,6 +713,8 @@ export function CounterMode({ armies, onBack }: CounterModeProps) {
           <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:gap-8 items-start">
             <div className="min-w-0">
               <DrawnFoldable
+                armyIndex={0}
+                wide={wideLayout}
                 drawn={drawn0}
                 stackIdentical={stackIdentical}
                 onDrawnClick={handleDrawn0}
@@ -666,6 +722,8 @@ export function CounterMode({ armies, onBack }: CounterModeProps) {
             </div>
             <div className={`min-w-0 ${colClass}`}>
               <DrawnFoldable
+                armyIndex={1}
+                wide={wideLayout}
                 drawn={drawn1}
                 stackIdentical={stackIdentical}
                 onDrawnClick={handleDrawn1}
@@ -698,6 +756,8 @@ export function CounterMode({ armies, onBack }: CounterModeProps) {
                   ) : null}
                   <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:gap-8 items-start border-t border-stone-800/80 pt-6 first:border-t-0 first:pt-0">
                     <CategoryRemainingBlock
+                      armyIndex={0}
+                      wide={wideLayout}
                       army={army0}
                       category={cat}
                       remaining={remaining0}
@@ -706,6 +766,8 @@ export function CounterMode({ armies, onBack }: CounterModeProps) {
                     />
                     <div className={colClass}>
                       <CategoryRemainingBlock
+                        armyIndex={1}
+                        wide={wideLayout}
                         army={army1}
                         category={cat}
                         remaining={remaining1}
@@ -720,6 +782,8 @@ export function CounterMode({ armies, onBack }: CounterModeProps) {
                       <div className="min-w-0">
                         {army0.id === PARTISANS_ARMY_ID ? (
                           <PartisanTrapsBlock
+                            armyIndex={0}
+                            wide={wideLayout}
                             usedTrapIds={usedTraps0}
                             onToggleTrap={(id) => toggleUsedTrap(setUsedTraps0, id)}
                           />
@@ -728,6 +792,8 @@ export function CounterMode({ armies, onBack }: CounterModeProps) {
                       <div className={`min-w-0 ${colClass}`}>
                         {army1.id === PARTISANS_ARMY_ID ? (
                           <PartisanTrapsBlock
+                            armyIndex={1}
+                            wide={wideLayout}
                             usedTrapIds={usedTraps1}
                             onToggleTrap={(id) => toggleUsedTrap(setUsedTraps1, id)}
                           />
@@ -741,7 +807,11 @@ export function CounterMode({ armies, onBack }: CounterModeProps) {
           ) : (
             <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:gap-8 items-start">
               <div className="min-w-0 space-y-6">
-                <div className={COUNTER_TILE_GRID}>
+                <div
+                  className={counterTileGridClass(wideLayout)}
+                  data-testid="counter-tile-grid"
+                  data-army-index={0}
+                >
                   {(stackIdentical
                     ? sortGroupsByCategory(groupInstancesByTileId(remaining0.filter((i) => i.tile.category !== 'hq')))
                     : sortByCategory(remaining0.filter((i) => i.tile.category !== 'hq')).map((instance) => ({
@@ -762,13 +832,19 @@ export function CounterMode({ armies, onBack }: CounterModeProps) {
                 <WiremenTechRemainingBlock army={army0} remaining={remaining0} />
                 {army0.id === PARTISANS_ARMY_ID ? (
                   <PartisanTrapsBlock
+                    armyIndex={0}
+                    wide={wideLayout}
                     usedTrapIds={usedTraps0}
                     onToggleTrap={(id) => toggleUsedTrap(setUsedTraps0, id)}
                   />
                 ) : null}
               </div>
               <div className={`min-w-0 ${colClass} space-y-6`}>
-                <div className={COUNTER_TILE_GRID}>
+                <div
+                  className={counterTileGridClass(wideLayout)}
+                  data-testid="counter-tile-grid"
+                  data-army-index={1}
+                >
                   {(stackIdentical
                     ? sortGroupsByCategory(groupInstancesByTileId(remaining1.filter((i) => i.tile.category !== 'hq')))
                     : sortByCategory(remaining1.filter((i) => i.tile.category !== 'hq')).map((instance) => ({
@@ -789,6 +865,8 @@ export function CounterMode({ armies, onBack }: CounterModeProps) {
                 <WiremenTechRemainingBlock army={army1} remaining={remaining1} />
                 {army1.id === PARTISANS_ARMY_ID ? (
                   <PartisanTrapsBlock
+                    armyIndex={1}
+                    wide={wideLayout}
                     usedTrapIds={usedTraps1}
                     onToggleTrap={(id) => toggleUsedTrap(setUsedTraps1, id)}
                   />
@@ -801,6 +879,8 @@ export function CounterMode({ armies, onBack }: CounterModeProps) {
       ) : (
       <div className="space-y-10">
         <CounterArmyFullPanel
+          armyIndex={0}
+          wide={wideLayout}
           army={army0}
           remaining={remaining0}
           drawn={drawn0}
@@ -813,6 +893,8 @@ export function CounterMode({ armies, onBack }: CounterModeProps) {
         />
         <div className="border-t border-stone-700 pt-10">
           <CounterArmyFullPanel
+            armyIndex={1}
+            wide={wideLayout}
             army={army1}
             remaining={remaining1}
             drawn={drawn1}

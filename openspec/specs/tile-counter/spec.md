@@ -27,11 +27,23 @@ Each army SHALL show a summary with drawn/total count and remaining count per ca
 - **THEN** one card with count 3 is shown
 
 ### Requirement: Responsive layout
-The counter SHALL show the two armies side by side when the viewport is at least 1024px wide or in landscape with at least 560px width, and stacked otherwise; only one layout SHALL be rendered at a time.
+The counter SHALL show the two armies side by side when the viewport is at least 1024px wide or in landscape with at least 560px width, and stacked otherwise; only one layout SHALL be rendered at a time. In the side-by-side layout every tile grid of an army (remaining, remaining per category, drawn pile) SHALL show 4 tiles per row; in the stacked layout it SHALL show 3 tiles per row.
 
 #### Scenario: Phone in landscape
 - **WHEN** a phone is rotated to landscape with width ≥ 560px
 - **THEN** the armies are shown side by side
+
+#### Scenario: Four tiles per row in landscape
+- **WHEN** the counter is open on a landscape viewport of 844×390 (or any landscape viewport ≥ 560px wide) and an army has at least 4 remaining tiles
+- **THEN** the first row of that army's remaining-tiles grid contains 4 tiles
+
+#### Scenario: Three tiles per row in portrait
+- **WHEN** the counter is open on a portrait viewport of 390×844
+- **THEN** the armies are stacked and each army's remaining-tiles grid shows 3 tiles per row
+
+#### Scenario: Desktop unchanged
+- **WHEN** the viewport is at least 1024px wide
+- **THEN** the armies are side by side with 4 tiles per row, as before
 
 ### Requirement: Wiremen Technology bonuses
 For Wiremen, the counter SHALL show how many of each Technology bonus (Initiative 0, Initiative +1, Mother, Melee +1, Ranged +1) remain among the undrawn instant tiles, against the full-deck total.
